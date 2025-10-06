@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>University Administration — Single File App</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #fff;
+      --muted: #6b6f76;
+      --accent: #2563eb;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background: var(--accent);
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 20px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .btn {
+      background: white;
+      color: var(--accent);
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .btn:hover {
+      background: #e0e7ff;
+    }
+
+    .card {
+      background: var(--card);
+      margin: 20px auto;
+      padding: 20px;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 700px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 5px 0 10px 0;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    .logout-btn {
+      background: transparent;
+      color: white;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .logout-btn:hover {
+      opacity: 0.8;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+    }
+
+    th {
+      background: var(--accent);
+      color: white;
+    }
+
+    .logo {
+      display: block;
+      margin: 0 auto 15px auto;
+      width: 120px;
+      height: auto;
+    }
+
+    #appSection { display: none; }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>University Administration</h1>
+    <button class="logout-btn" id="btnLogout" title="Logout">🔒</button>
+  </header>
+
+  <!-- LOGIN PAGE -->
+  <section id="loginPage" class="card">
+    <img src="uoj log.png" alt="University Logo" class="logo">
+    <h2>Login</h2>
+    <p>Please enter your name and index number to continue.</p>
+    <input type="text" id="loginName" placeholder="Enter your name" />
+    <input type="text" id="loginIndex" placeholder="Enter index (e.g., 16-CN-1)" />
+    <button class="btn" id="btnLogin">Login</button>
+  </section>
+
+  <!-- MAIN APP -->
+  <section id="appSection" class="card">
+    <h2 id="welcomeUser"></h2>
+    <p>Below are the available courses and tuition fees:</p>
+
+    <table>
+      <tr>
+        <th>Course</th>
+        <th>Tuition Fee (USD)</th>
+      </tr>
+      <tr>
+        <td>Geology and Mining</td>
+        <td>1000</td>
+      </tr>
+      <tr>
+        <td>Applied Sciences</td>
+        <td>900</td>
+      </tr>
+      <tr>
+        <td>Medicine</td>
+        <td>800</td>
+      </tr>
+      <tr>
+        <td>Computer Science</td>
+        <td>700</td>
+      </tr>
+    </table>
+  </section>
+
+  <script>
+    const loginPage = document.getElementById('loginPage');
+    const appSection = document.getElementById('appSection');
+    const btnLogin = document.getElementById('btnLogin');
+    const btnLogout = document.getElementById('btnLogout');
+    const welcomeUser = document.getElementById('welcomeUser');
+
+    // LOGIN FUNCTION
+    btnLogin.addEventListener('click', () => {
+      const name = document.getElementById('loginName').value.trim();
+      const index = document.getElementById('loginIndex').value.trim();
+
+      if (!name || !index) {
+        alert('Please enter both name and index number.');
+        return;
+      }
+
+      // Validate index pattern: 16-CN-1 to 99, 17-SBM-1 to 99, 20-CS-1 to 99
+      const validPattern = /^(16-CN|17-SBM|20-CS)-([1-9][0-9]?)$/i;
+      if (!validPattern.test(index)) {
+        alert('Invalid index format. Example: 16-CN-1 or 17-SBM-25 or 20-CS-99');
+        return;
+      }
+
+      localStorage.setItem('currentUser', JSON.stringify({ name, index }));
+      loginPage.style.display = 'none';
+      appSection.style.display = 'block';
+      welcomeUser.innerText = `Welcome, ${name} (${index})`;
+    });
+
+    // LOGOUT FUNCTION
+    btnLogout.addEventListener('click', () => {
+      localStorage.removeItem('currentUser');
+      appSection.style.display = 'none';
+      loginPage.style.display = 'block';
+    });
+
+    // AUTO LOGIN CHECK
+    window.onload = () => {
+      const user = JSON.parse(localStorage.getItem('currentUser'));
+      if (user) {
+        loginPage.style.display = 'none';
+        appSection.style.display = 'block';
+        welcomeUser.innerText = `Welcome back, ${user.name} (${user.index})`;
+      }
+    };
+  </script>
+</body>
+</html>
